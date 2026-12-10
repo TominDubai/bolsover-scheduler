@@ -42,3 +42,7 @@ Same pattern as C5: triggers write significant changes to `scheduler.change_log`
 ## Status
 
 Session 1 (13 Oct 2026): register audited (`import/Bolsover-Scheduler_Audit_v1.md`), app re-pointed at the Bolsover pipeline and rebranded with a placeholder wordmark. Live at bolsover-scheduler.vercel.app with the register imported (85 projects, 161 revisions, 26 VOs). Tom and Mye manage the team and permissions from the Team page. Still to do: design-direction pass, notifications/digest wiring (Resend key, service role, pg_cron), triage of the 59 QUOTED cards.
+
+## My jobs (10 Dec 2026)
+
+`/jobs` is now the home page. A PM sees what he owes across his projects, late first, each with a tick: award subcontractor, materials and approvals in hand, start on site, complete, snag, the weekly check-in, and "load the programme" where a live job has none. Nothing new is stored: jobs are the package milestones (db/019) seen against the programme dates, with due dates worked back from planned start (`db/021_pm_jobs.sql`, lead times per trade on `package_trades`). People with Projects, Team or admin rights get an **Everyone** view: late jobs by person.

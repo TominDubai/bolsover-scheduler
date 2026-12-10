@@ -32,3 +32,7 @@ Applied 28 Oct 2026 (session 4 of the catch-up: Packages, via execute_sql, secti
 Session 5 (29 Oct 2026: Packages follow-ups):
 
 - `020_programme_imports.sql` — `programme_imports`: one row per P6 load (source file, data date, packages / activities upserted, new packages). The loader is now `import/programme_to_sql.py` (JSON → SQL); on an existing package it updates planned dates / days only and leaves every package column alone.
+
+Written 10 Dec 2026 (PM jobs), **not applied yet** — waiting on Tom's go-ahead:
+
+- `021_pm_jobs.sql` — `package_trades.award_lead_days` / `approval_lead_days` (defaults 21 / 7) and the `pm_jobs` view the My jobs page reads. Additive only. The view's query was run read-only against live data on 10 Dec: 94 jobs, 54 late, all on Sidra 170 (the only job with a programme).
