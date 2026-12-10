@@ -29,7 +29,7 @@ export default function LoginForm() {
     const res = await fetch("/auth/check", { method: "POST" });
     const { ok } = await res.json();
     if (!ok) { await supabase.auth.signOut(); setBusy(false); setMsg("That email isn’t on the Bolsover team list. Ask Tom to add you."); setStep("email"); return; }
-    router.replace("/board"); router.refresh();
+    router.replace("/jobs"); router.refresh();
   }
 
   if (step === "code") return (

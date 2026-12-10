@@ -220,3 +220,29 @@ export function weekStart(iso: string) {
 }
 export const fmtDay = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 export const fmtDayLong = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+// ---------- PM jobs (db/021): what each person owes, worked back from the programme ----------
+export type JobKind = "award" | "approve" | "start" | "complete" | "snag" | "dates" | "checkin" | "programme";
+export type Job = {
+  id: string; project_id: string; package_id: string | null; owner_id: string | null; kind: JobKind; step: number; label: string;
+  milestone: "awarded_on" | "approved_on" | "on_site_on" | "complete_on" | "snagged_on" | null;
+  due_on: string; done_on: string | null;
+  package_code: string | null; package_name: string | null; trade: string | null; supplier: string | null; sort: number;
+  project_name: string; enquiry_no: string | null; project_status: Status; pm_id: string | null; owner: string | null;
+  overdue: boolean; days_late: number | null;
+};
+/** how far ahead a PM's list looks: anything due inside this many days shows, the rest waits */
+export const JOB_HORIZON_DAYS = 14;
+/** open jobs a person should be looking at now: overdue, or due inside the horizon; worst first */
+export function jobsDueNow(jobs: Job[], horizon = JOB_HORIZON_DAYS): Job[] {
+  return jobs.filter((j) => !j.done_on && (j.days_late ?? 0) >= -horizon)
+    .sort((a, b) => (a.due_on < b.due_on ? -1 : a.due_on > b.due_on ? 1 : 0) || a.project_name.localeCompare(b.project_name) || a.sort - b.sort || a.step - b.step);
+}
+export function jobDue(j: Pick<Job, "done_on" | "days_late" | "due_on">): { tone: Tone; text: string } {
+  if (j.done_on) return { tone: "done", text: `Done ${fmtDShort(j.done_on)}` };
+  const n = j.days_late ?? 0;
+  if (n > 0) return { tone: "crit", text: `${n} day${n === 1 ? "" : "s"} late` };
+  if (n === 0) return { tone: "warn", text: "Due today" };
+  if (n >= -3) return { tone: "soon", text: n === -1 ? "Due tomorrow" : `Due in ${-n} days` };
+  return { tone: "none", text: `Due ${fmtDShort(j.due_on)}` };
+}

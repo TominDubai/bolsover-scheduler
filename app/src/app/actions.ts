@@ -296,7 +296,7 @@ export async function addCheckin(projectId: string, _prev: unknown, fd: FormData
   if (status !== "ON_TRACK" && !note) return { error: "Add a line saying what's slipping or blocking — that's what the alert carries." };
   const { error } = await supabase.from("checkins").insert({ project_id: projectId, status, note });
   if (error) return { error: error.message.includes("row-level security") ? "Only the PM, second PM or site engineer on this project can check in." : error.message };
-  revalidatePath(`/projects/${projectId}`); revalidatePath("/board"); revalidatePath("/list");
+  revalidatePath(`/projects/${projectId}`); revalidatePath("/board"); revalidatePath("/list"); revalidatePath("/jobs");
   return { ok: true };
 }
 
@@ -616,7 +616,7 @@ export async function cancelMeeting(id: string) {
 }
 
 // ---------- packages (db/019) ----------
-const pkgPaths = (projectId: string) => { revalidatePath(`/projects/${projectId}`); revalidatePath("/packages"); revalidatePath("/board"); };
+const pkgPaths = (projectId: string) => { revalidatePath(`/projects/${projectId}`); revalidatePath("/packages"); revalidatePath("/board"); revalidatePath("/jobs"); };
 
 export async function createPackage(projectId: string, _prev: unknown, fd: FormData) {
   const supabase = await createClient();

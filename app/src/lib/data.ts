@@ -127,3 +127,15 @@ export const getSuppliers = cache(async function getSuppliers(): Promise<Supplie
   const { data } = await supabase.from("suppliers").select("*").eq("is_active", true).order("name");
   return (data ?? []) as Supplier[];
 });
+
+// ---------- PM jobs (db/021) ----------
+import type { Job } from "@/lib/model";
+/** every job on every running project; pass a person to get only theirs */
+export async function getJobs(ownerId?: string | null): Promise<Job[]> {
+  const supabase = await createClient();
+  let q = supabase.from("pm_jobs").select("*");
+  if (ownerId) q = q.eq("owner_id", ownerId);
+  const { data, error } = await q.order("due_on");
+  if (error) throw new Error(`pm_jobs: ${error.message}`);
+  return (data ?? []) as Job[];
+}
